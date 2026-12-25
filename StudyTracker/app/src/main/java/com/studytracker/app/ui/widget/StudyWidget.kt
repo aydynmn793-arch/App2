@@ -213,5 +213,3 @@ class StudyWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget =
         StudyWidget()
 }
-            Text(
-                text = "${progress.overallPercent}%",

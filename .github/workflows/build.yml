@@ -9,6 +9,9 @@ on:
       - 'StudyTracker/**'
       - '.github/workflows/build.yml'
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,12 +27,11 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install Android SDK packages
         run: |
-          sdkmanager --licenses
-          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
 
       - name: Setup Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
@@ -38,7 +40,12 @@ jobs:
 
       - name: Build StudyTracker
         working-directory: StudyTracker
-        run: gradle assembleDebug
+        run: gradle --no-daemon assembleDebug
+
+      - name: Verify APK
+        run: |
+          test -f StudyTracker/app/build/outputs/apk/debug/app-debug.apk
+          echo "APK successfully created."
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
